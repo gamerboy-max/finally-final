@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas — Search anything</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ── Sidebar ─────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◎</span>
+      <span class="logo-text">Atlas</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" id="navSearch" onclick="navigateTo('search')">
+        <span class="nav-icon">🔍</span><span class="nav-label">Search</span>
+      </button>
+      <button class="nav-item" id="navWeather" onclick="navigateTo('weather')">
+        <span class="nav-icon">🌤️</span><span class="nav-label">Weather</span>
+      </button>
+      <button class="nav-item" id="navTranslate" onclick="navigateTo('translate')">
+        <span class="nav-icon">🌐</span><span class="nav-label">Translate</span>
+      </button>
+    </nav>
+
+    <!-- Mode selector -->
+    <div class="sidebar-section-title">AI Mode</div>
+    <div class="mode-selector" id="modePicker">
+      <button class="mode-btn" id="modefast" onclick="setMode('fast')">
+        <span class="mode-btn-icon">⚡</span>
+        <div class="mode-btn-info">
+          <span class="mode-btn-name">Fast</span>
+          <span class="mode-btn-desc">Quick 2-4 sentence answers</span>
+        </div>
+      </button>
+      <button class="mode-btn active" id="modenormal" onclick="setMode('normal')">
+        <span class="mode-btn-icon">●</span>
+        <div class="mode-btn-info">
+          <span class="mode-btn-name">Normal</span>
+          <span class="mode-btn-desc">Balanced detail with sources</span>
+        </div>
+      </button>
+      <button class="mode-btn" id="modethinking" onclick="setMode('thinking')">
+        <span class="mode-btn-icon">🧠</span>
+        <div class="mode-btn-info">
+          <span class="mode-btn-name">Thinking</span>
+          <span class="mode-btn-desc">Deep analysis, 600-900 words</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="sidebar-section-title">Recent</div>
+    <div class="sidebar-recents" id="sidebarRecents">
+      <p class="sidebar-empty">No recent searches yet.</p>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-item">◎ Atlas v2.1</div>
+      <div class="sidebar-footer-item muted">Groq · Llama 3.3 · MyMemory</div>
+    </div>
+  </aside>
+
+  <!-- mobile topbar -->
+  <div class="mobile-topbar" id="mobileTopbar">
+    <button class="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="logo-icon" style="color:var(--accent)">◎</span>
+    <span class="logo-text">Atlas</span>
+  </div>
+  <div class="sidebar-overlay hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- ── Main ────────────────────────────────────────────────── -->
+  <div class="main-wrap" id="mainWrap">
+
+    <!-- HOME -->
+    <div class="page active" id="pageHome">
+      <div class="home-inner">
+        <div class="home-hero">
+          <div class="logo-wrap">
+            <span class="logo-icon big">◎</span>
+            <span class="logo-text big">Atlas</span>
+          </div>
+          <p class="home-tagline">Ask anything. Get real answers.</p>
+        </div>
+        <div class="home-search-wrap">
+          <div class="search-bar-wrap">
+            <textarea id="homeQuery" class="search-input" placeholder="What do you want to know?" rows="1" autofocus></textarea>
+            <button id="homeAskBtn" class="search-submit" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="home-examples" id="homeExamples"></div>
+        </div>
+        <div class="home-cards">
+          <div class="home-card" onclick="navigateTo('weather')">
+            <div class="home-card-icon">🌤️</div>
+            <div class="home-card-title">Weather</div>
+            <div class="home-card-desc">Current weather & 7-day forecast</div>
+          </div>
+          <div class="home-card" onclick="navigateTo('translate')">
+            <div class="home-card-icon">🌐</div>
+            <div class="home-card-title">Translate</div>
+            <div class="home-card-desc">Translate text into 30+ languages</div>
+          </div>
+          <div class="home-card" onclick="homeQuery.value='25% of 840'; submitQuery('25% of 840')">
+            <div class="home-card-icon">🧮</div>
+            <div class="home-card-title">Calculator</div>
+            <div class="home-card-desc">Math, unit conversions & percentages</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="page hidden" id="pageResults">
+      <div class="results-topbar">
+        <div class="results-search-wrap">
+          <textarea id="topQuery" class="topbar-input" placeholder="Ask a follow-up..." rows="1"></textarea>
+          <button id="topAskBtn" class="topbar-submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="results-body">
+        <div class="results-layout">
+          <div class="answer-col">
+            <div class="query-display" id="queryDisplay"></div>
+            <div class="sources-strip" id="sourcesStrip"></div>
+            <div class="answer-wrap">
+              <div class="answer-skeleton" id="answerSkeleton">
+                <div class="skel-line w80"></div><div class="skel-line w95"></div>
+                <div class="skel-line w70"></div><div class="skel-line w90"></div>
+                <div class="skel-line w60"></div><div class="skel-line w85"></div>
+                <div class="skel-line w75"></div>
+              </div>
+              <div class="answer-body hidden" id="answerBody"></div>
+            </div>
+            <div class="answer-meta hidden" id="answerMeta">
+              <span class="meta-pill" id="metaMode"></span>
+              <span class="meta-pill" id="metaConf"></span>
+            </div>
+          </div>
+          <aside class="sources-col">
+            <p class="sources-heading">Sources</p>
+            <div class="sources-list" id="sourcesList"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEATHER -->
+    <div class="page hidden" id="pageWeather">
+      <div class="results-topbar">
+        <div class="results-search-wrap">
+          <textarea id="topWeatherQuery" class="topbar-input" placeholder="Search a city or country..." rows="1"></textarea>
+          <button id="topWeatherBtn" class="topbar-submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="results-body">
+        <div class="weather-home" id="weatherHome">
+          <div class="weather-search-hero">
+            <div style="font-size:3rem">🌍</div>
+            <h2>Weather anywhere</h2>
+            <p class="muted-text">Current conditions and 7-day forecast for any city</p>
+          </div>
+          <div class="weather-quick-btns">
+            <button class="example-chip" onclick="submitWeather('Mumbai')">🇮🇳 Mumbai</button>
+            <button class="example-chip" onclick="submitWeather('Delhi')">🇮🇳 Delhi</button>
+            <button class="example-chip" onclick="submitWeather('New York')">🇺🇸 New York</button>
+            <button class="example-chip" onclick="submitWeather('London')">🇬🇧 London</button>
+            <button class="example-chip" onclick="submitWeather('Tokyo')">🇯🇵 Tokyo</button>
+            <button class="example-chip" onclick="submitWeather('Sydney')">🇦🇺 Sydney</button>
+            <button class="example-chip" onclick="submitWeather('Paris')">🇫🇷 Paris</button>
+            <button class="example-chip" onclick="submitWeather('Dubai')">🇦🇪 Dubai</button>
+          </div>
+        </div>
+        <div class="weather-content hidden" id="weatherContent"></div>
+      </div>
+    </div>
+
+    <!-- TRANSLATE -->
+    <div class="page hidden" id="pageTranslate">
+      <div class="results-body">
+        <div class="translate-wrap">
+          <div class="translate-header">
+            <span style="font-size:1.6rem">🌐</span>
+            <h2>Translate</h2>
+            <p class="muted-text">Translate text into 30+ languages instantly</p>
+          </div>
+          <div class="translate-lang-bar">
+            <select id="sourceLang" class="lang-select">
+              <option value="auto">Auto Detect</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+              <option value="ru">Russian</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="zh">Chinese</option>
+              <option value="ar">Arabic</option>
+              <option value="bn">Bengali</option>
+              <option value="tr">Turkish</option>
+              <option value="nl">Dutch</option>
+              <option value="pl">Polish</option>
+              <option value="sv">Swedish</option>
+              <option value="da">Danish</option>
+              <option value="fi">Finnish</option>
+              <option value="no">Norwegian</option>
+              <option value="uk">Ukrainian</option>
+              <option value="id">Indonesian</option>
+              <option value="ms">Malay</option>
+              <option value="vi">Vietnamese</option>
+              <option value="th">Thai</option>
+              <option value="el">Greek</option>
+              <option value="cs">Czech</option>
+              <option value="ro">Romanian</option>
+              <option value="hu">Hungarian</option>
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+            </select>
+            <button class="swap-btn" id="swapLangs" title="Swap languages">⇄</button>
+            <select id="targetLang" class="lang-select">
+              <option value="hi">Hindi</option>
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+              <option value="ru">Russian</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="zh">Chinese</option>
+              <option value="ar">Arabic</option>
+              <option value="bn">Bengali</option>
+              <option value="tr">Turkish</option>
+              <option value="nl">Dutch</option>
+              <option value="pl">Polish</option>
+              <option value="sv">Swedish</option>
+              <option value="da">Danish</option>
+              <option value="fi">Finnish</option>
+              <option value="no">Norwegian</option>
+              <option value="uk">Ukrainian</option>
+              <option value="id">Indonesian</option>
+              <option value="ms">Malay</option>
+              <option value="vi">Vietnamese</option>
+              <option value="th">Thai</option>
+              <option value="el">Greek</option>
+              <option value="cs">Czech</option>
+              <option value="ro">Romanian</option>
+              <option value="hu">Hungarian</option>
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+            </select>
+          </div>
+          <div class="translate-panels">
+            <div class="translate-panel">
+              <div class="translate-panel-label">Source text</div>
+              <textarea id="translateInput" class="translate-textarea" placeholder="Type or paste text to translate..."></textarea>
+              <div class="translate-panel-footer">
+                <span class="char-count" id="charCount">0 / 2000</span>
+                <button class="translate-clear" onclick="clearTranslate()">✕ Clear</button>
+              </div>
+            </div>
+            <div class="translate-panel">
+              <div class="translate-panel-label">Translation</div>
+              <div class="translate-output" id="translateOutput">
+                <span class="muted-text">Translation will appear here...</span>
+              </div>
+              <div class="translate-panel-footer">
+                <button class="copy-btn" id="copyBtn" onclick="copyTranslation()">📋 Copy</button>
+              </div>
+            </div>
+          </div>
+          <button class="translate-btn" id="translateBtn">
+            <span id="translateBtnText">🌐 Translate</span>
+          </button>
+          <div class="translate-quick">
+            <span class="muted-text" style="font-size:0.8rem">Quick translate:</span>
+            <button class="example-chip" onclick="quickTranslate('Hello, how are you?')">Hello, how are you?</button>
+            <button class="example-chip" onclick="quickTranslate('Thank you very much')">Thank you very much</button>
+            <button class="example-chip" onclick="quickTranslate('Where is the nearest hospital?')">Where is the nearest hospital?</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-wrap -->
+  <script src="client.js"></script>
+</body>
+</html>
